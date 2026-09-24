@@ -1,0 +1,18 @@
+[Unit]
+Description=Video Search Node App
+After=network.target
+
+[Service]
+Type=simple
+User=bitnami
+WorkingDirectory=/home/bitnami/video-search
+Environment=PORT=3001
+Environment=AWS_PROFILE=wordpress-dev-deploy
+Environment=AWS_REGION=us-east-1
+Environment=HOME=/home/bitnami
+ExecStart=/home/bitnami/.nvm/versions/node/v18.20.8/bin/node /home/bitnami/video-search/server.js
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
