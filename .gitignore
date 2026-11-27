@@ -13,3 +13,5 @@ yarn-error.log*
 *~
 dist/
 build/
+data/prophetic-sources.json
+data/prophetic-sources.json.*.tmp

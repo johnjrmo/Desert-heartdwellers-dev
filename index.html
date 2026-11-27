@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Video Search</title>
+    <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('embedded-search');</script>
     <style>
         * {
             margin: 0;
@@ -32,6 +33,20 @@
         .container {
             max-width: 1200px;
             margin: 0 auto;
+        }
+
+        .embedded-search body {
+            min-height: 0;
+            padding: 0 0 32px;
+        }
+
+        .embedded-search .site-header,
+        .embedded-search .container > .header {
+            display: none;
+        }
+
+        .embedded-search .container {
+            max-width: none;
         }
 
         .site-header {
@@ -117,6 +132,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
+            flex-wrap: wrap;
         }
 
         .site-media a {
@@ -133,39 +149,56 @@
             color: var(--site-accent);
         }
 
-        .site-media a:nth-child(1) {
+        .site-media a.newsletter-link {
+            width: auto;
+            height: auto;
+            color: var(--site-accent);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .site-media a.newsletter-link:hover,
+        .site-media a.newsletter-link:focus {
+            color: var(--site-accent-dark);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .site-media a[aria-label="YouTube"] {
             color: #ff0000;
         }
 
-        .site-media a:nth-child(2) {
+        .site-media a[aria-label="Facebook"] {
             color: #1877f2;
         }
 
-        .site-media a:nth-child(3) {
+        .site-media a[aria-label="Instagram"] {
             color: #e4405f;
         }
 
-        .site-media a:nth-child(4) {
+        .site-media a[aria-label="Twitter"] {
             color: #1da1f2;
         }
 
-        .site-media a:nth-child(1):hover,
-        .site-media a:nth-child(1):focus {
+        .site-media a[aria-label="YouTube"]:hover,
+        .site-media a[aria-label="YouTube"]:focus {
             color: #cc0000;
         }
 
-        .site-media a:nth-child(2):hover,
-        .site-media a:nth-child(2):focus {
+        .site-media a[aria-label="Facebook"]:hover,
+        .site-media a[aria-label="Facebook"]:focus {
             color: #125dbb;
         }
 
-        .site-media a:nth-child(3):hover,
-        .site-media a:nth-child(3):focus {
+        .site-media a[aria-label="Instagram"]:hover,
+        .site-media a[aria-label="Instagram"]:focus {
             color: #b82f4b;
         }
 
-        .site-media a:nth-child(4):hover,
-        .site-media a:nth-child(4):focus {
+        .site-media a[aria-label="Twitter"]:hover,
+        .site-media a[aria-label="Twitter"]:focus {
             color: #147dbf;
         }
 
@@ -214,6 +247,22 @@
         }
 
         .search-box input:focus {
+            outline: none;
+            border-color: var(--site-accent);
+        }
+
+        .search-box select {
+            flex: 0 0 auto;
+            max-width: 240px;
+            padding: 12px 10px;
+            border: 1px solid var(--site-line);
+            border-radius: 2px;
+            font-size: 1em;
+            background: #fff;
+            color: inherit;
+        }
+
+        .search-box select:focus {
             outline: none;
             border-color: var(--site-accent);
         }
@@ -344,6 +393,29 @@
             font-weight: 400;
             margin-top: 5px;
             word-break: break-word;
+        }
+
+        .result-meta {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+            font-size: 0.6em;
+            font-weight: 500;
+        }
+
+        .result-description {
+            color: #555;
+            font-size: 0.7em;
+            font-weight: 400;
+            margin-top: 6px;
+        }
+
+        .result-meta span {
+            background: #eef0ff;
+            color: #4a4fa3;
+            border-radius: 10px;
+            padding: 2px 10px;
         }
 
         .result-links {
@@ -500,6 +572,7 @@
                 <a href="/contact/">Contact</a>
             </nav>
             <div class="site-media" aria-label="Desert Heartdwellers media links">
+                <a class="newsletter-link" href="/newsletter-signup/">Sign Up For Our Newsletter</a>
                 <a href="https://www.youtube.com/channel/UCeyoNuC6VbQeBs-tfnEDNNQ" aria-label="YouTube">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.8C16.2 5 12 5 12 5s-4.2 0-7 .2c-.4 0-1.2 0-2 .8-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.6C2 14.4 2.2 16 2.2 16s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.2 6.8.2 6.8.2s4.2 0 7-.2c.4 0 1.2 0 2-.8.6-.6.8-2 .8-2s.2-1.6.2-3.2v-1.6C22 9.6 21.8 8 21.8 8zM9.9 14.6V9l5.4 2.8-5.4 2.8z"/></svg>
                 </a>
@@ -518,7 +591,8 @@
     <div class="container">
         <div class="header">
             <h1>Video Search</h1>
-            <p>Search across all your video text files</p>
+            <p>Search across all video text files</p>
+            <p>Separate search terms with commas to find any of them, like love, kindness.</p>
         </div>
 
         <div class="search-box">
@@ -528,6 +602,9 @@
                 placeholder="Enter a word or phrase to search..." 
                 autocomplete="off"
             >
+            <select id="topicSelect" aria-label="Browse by topic">
+                <option value="">Browse by topic</option>
+            </select>
             <button onclick="search()">Search</button>
         </div>
 
@@ -557,6 +634,52 @@
             if (e.key === 'Enter') search();
         });
 
+        const topicSelect = document.getElementById('topicSelect');
+
+        async function loadTopics() {
+            try {
+                const response = await fetch(`${API_URL}/topics`);
+                if (!response.ok) return;
+                const data = await response.json();
+                data.topics.forEach(({ topic, count }) => {
+                    const option = document.createElement('option');
+                    option.value = topic;
+                    option.textContent = `${topic} (${count})`;
+                    topicSelect.append(option);
+                });
+            } catch (error) {
+                console.warn('Could not load topics', error);
+            }
+        }
+
+        topicSelect.addEventListener('change', async () => {
+            const topic = topicSelect.value;
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+            document.getElementById('progressBox').style.display = 'none';
+            const results = document.getElementById('results');
+            if (!topic) {
+                results.innerHTML = '';
+                return;
+            }
+            results.innerHTML = '<div class="results-summary">Loading videos…</div>';
+            try {
+                const response = await fetch(`${API_URL}/topic-videos?topic=${encodeURIComponent(topic)}`);
+                if (!response.ok) throw new Error('The topic could not be loaded. Please try again.');
+                const data = await response.json();
+                if (topicSelect.value !== topic) return;
+                const label = data.total === 1 ? 'video' : 'videos';
+                results.innerHTML = `<div class="results-summary">${data.total} ${label} under ${escapeHtml(data.topic)}</div>`
+                    + data.results.map(result => createResultCard(result, '')).join('');
+            } catch (error) {
+                results.innerHTML = `<div class="error"><span class="error-icon">❌</span>Error: ${escapeHtml(error.message)}</div>`;
+            }
+        });
+
+        loadTopics();
+
         async function search() {
             const query = document.getElementById('searchInput').value.trim();
             if (!query) {
@@ -569,6 +692,7 @@
 
             results.innerHTML = '';
             progressBox.style.display = 'block';
+            topicSelect.value = '';
 
             let totalFiles = 0;
             let processedFiles = 0;
@@ -668,14 +792,23 @@
         }
 
         function createResultCard(result, query) {
-            const preview = highlightText(result.preview, query);
+            const preview = highlightText(result.preview || '', query);
             const fileTitle = result.title.replace(/\.(docx|doc)$/i, '');
+            const hitCount = Number(result.hitCount) || 0;
+            const hitLabel = result.hitCount === undefined ? '' : ` (${hitCount} hits)`;
+            const details = result.metadata || {};
+            const detailChips = [details.topic && `Topic: ${details.topic}`, details.date && `Date: ${details.date}`]
+                .filter(Boolean)
+                .map(text => `<span>${escapeHtml(text)}</span>`)
+                .join('');
 
             return `
                 <div class="result-card">
                     <div class="result-header">
                         <div class="result-title">
-                            ${escapeHtml(fileTitle)}
+                            ${escapeHtml(fileTitle)}${hitLabel}
+                            ${detailChips ? `<div class="result-meta">${detailChips}</div>` : ''}
+                            ${details.description ? `<div class="result-description">${highlightText(details.description, query)}</div>` : ''}
                             <div class="result-path">(${escapeHtml(result.key)})</div>
                         </div>
                         <div class="result-links">
@@ -683,14 +816,19 @@
                             ${result.mp4Url ? `<a href="${result.mp4Url}" target="_blank" rel="noopener" class="mp4-link">▶️ Play Video</a>` : ''}
                         </div>
                     </div>
-                    <div class="result-preview">${preview}</div>
+                    ${preview ? `<div class="result-preview">${preview}</div>` : ''}
                 </div>
             `;
         }
 
         function highlightText(text, query) {
-            const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
-            return escapeHtml(text).replace(regex, '<span class="highlight">$1</span>');
+            const terms = query.split(',').map(term => term.trim()).filter(Boolean).sort((left, right) => right.length - left.length);
+            if (terms.length === 0) return escapeHtml(text);
+            const alternatives = terms.map(escapeRegex).join('|');
+            const regex = new RegExp(`(^|[^\\p{L}\\p{N}_])(${alternatives})(?=$|[^\\p{L}\\p{N}_])`, 'giu');
+            return escapeHtml(text).replace(regex, (match, boundary, term) =>
+                `${boundary}<span class="highlight">${term}</span>`
+            );
         }
 
         function escapeHtml(text) {
@@ -701,6 +839,20 @@
 
         function escapeRegex(text) {
             return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        if (document.documentElement.classList.contains('embedded-search')) {
+            const reportEmbeddedHeight = () => {
+                parent.postMessage({
+                    type: 'video-search-height',
+                    height: Math.ceil(document.body.scrollHeight)
+                }, location.origin);
+            };
+            new ResizeObserver(reportEmbeddedHeight).observe(document.body);
+            new MutationObserver(reportEmbeddedHeight).observe(document.body, { attributes: true, childList: true, subtree: true });
+            window.addEventListener('load', reportEmbeddedHeight);
+            window.addEventListener('resize', reportEmbeddedHeight);
+            reportEmbeddedHeight();
         }
     </script>
 </body>

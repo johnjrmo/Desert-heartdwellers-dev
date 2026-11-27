@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Library | Desert Heartdwellers</title>
+<style>
+:root{color-scheme:light;--ink:#202a2b;--muted:#687475;--line:#dce2df;--paper:#fff;--wash:#f5f7f5;--teal:#087f78;--teal-dark:#075d59;--coral:#ad4e3d}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{padding:20px clamp(14px,3vw,28px) 28px}.library{width:min(100%,1000px);margin:0 auto}.library-head{display:flex;align-items:end;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line);padding-bottom:15px}.kicker{margin:0 0 5px;color:var(--coral);font-size:.7rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase}.library-head h1{margin:0;font-size:clamp(1.35rem,3vw,1.8rem);line-height:1.15;font-weight:700}.sort-label{margin:0 0 3px;color:var(--muted);font-size:.8rem;white-space:nowrap}.controls{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0}.tabs{display:inline-flex;gap:4px;padding:4px;background:#edf2ef;border-radius:8px}.tab{border:0;border-radius:6px;padding:9px 17px;background:transparent;color:var(--muted);font:600 .9rem system-ui,sans-serif;cursor:pointer}.tab[aria-selected="true"]{background:var(--teal);color:#fff}.tab:focus-visible,.more:focus-visible{outline:3px solid #e7b54a;outline-offset:2px}.count{color:var(--muted);font-size:.8rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.media-card{overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--paper)}.player{display:block;width:100%;aspect-ratio:16/9;background:#111;object-fit:contain}.card-info{padding:11px 13px 13px}.card-title{margin:0;font-size:.95rem;font-weight:650;line-height:1.35;overflow-wrap:anywhere}.card-date{margin:5px 0 0;color:var(--muted);font-size:.75rem}.state{min-height:95px;display:grid;place-items:center;padding:22px;color:var(--muted);text-align:center;font-size:.92rem}.state.error{color:#9c382b}.more-wrap{display:flex;justify-content:center;padding-top:20px}.more{border:1px solid var(--teal);border-radius:7px;padding:11px 22px;background:white;color:var(--teal-dark);font:650 .9rem system-ui,sans-serif;cursor:pointer}.more:hover{background:#edf6f3}.more[hidden]{display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+html,body{min-height:0}.state[hidden]{display:none}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.media-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.search-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:8px 13px;border:1px solid var(--teal);border-radius:6px;color:var(--teal-dark);background:#fff;font-size:.85rem;font-weight:650;text-decoration:none;white-space:nowrap}.search-link:hover{background:#edf6f3}.search-link:focus-visible{outline:3px solid #e7b54a;outline-offset:2px}
+@media(max-width:640px){body{padding:14px 12px 20px}.library-head{align-items:start}.sort-label{font-size:.7rem}.controls{align-items:flex-start;flex-direction:column;gap:10px}.grid{grid-template-columns:1fr;gap:14px}.tab{padding:9px 15px}.player{max-height:56vh}}
+body{padding-left:0;padding-right:0}@media(max-width:640px){body{padding-left:0;padding-right:0}}
+.sort-select{font:inherit;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:#fff}
+</style>
+</head>
+<body>
+<main class="library">
+  <header class="library-head"><div><p class="kicker">Desert Heartdwellers</p><h1>Video library</h1></div><p class="sort-label"><select id="order" class="sort-select" aria-label="Sort order"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></p></header>
+  <div class="controls"><div class="media-actions"><div class="tabs" role="tablist" aria-label="Choose media type"><button class="tab" type="button" role="tab" id="videosTab" aria-controls="mediaGrid" aria-selected="true" data-type="videos">Videos</button><button class="tab" type="button" role="tab" id="shortsTab" aria-controls="mediaGrid" aria-selected="false" data-type="shorts">Shorts</button></div><a class="search-link" href="/video-search/" target="_top">Video Search</a></div><span class="count" id="count" aria-live="polite"></span></div>
+  <section id="mediaGrid" class="grid" role="tabpanel" aria-labelledby="videosTab"></section>
+  <div class="state" id="state" role="status" aria-live="polite">Loading Shorts…</div>
+  <div class="more-wrap"><button class="more" id="more" type="button" hidden>Load more</button></div>
+</main>
+<script>
+const API_URL='/video-search/api/library';
+const PAGE_SIZE=12;
+const grid=document.getElementById('mediaGrid');
+const state=document.getElementById('state');
+const count=document.getElementById('count');
+const moreButton=document.getElementById('more');
+const tabs=[...document.querySelectorAll('.tab')];
+let activeType='videos';
+let order='desc';
+let page=0;
+let total=0;
+let requestId=0;
+
+function reportHeight(){
+  if(window.parent!==window)window.parent.postMessage({type:'dh-media-library-height',height:Math.ceil(document.body.scrollHeight)},window.location.origin);
+}
+
+function displayTitle(title){return title.replace(/\s+/g,' ').trim()||'Untitled video'}
+function displayDate(value){if(!value)return 'Undated';const day=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);const date=day?new Date(Number(day[1]),Number(day[2])-1,Number(day[3])):new Date(value);return Number.isNaN(date.getTime())?'Undated':new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric'}).format(date)}
+function makeCard(item){
+  const card=document.createElement('article');card.className='media-card';
+  const player=document.createElement('video');player.className='player';player.controls=true;player.playsInline=true;player.preload='metadata';player.setAttribute('aria-label',displayTitle(item.title));
+  player.addEventListener('loadedmetadata',()=>{if(player.duration>0)player.currentTime=Math.min(.1,player.duration/2)},{once:true});
+  player.addEventListener('seeked',()=>{player.pause();player.classList.add('frame-ready')},{once:true});
+  const source=document.createElement('source');source.src=item.url;source.type='video/mp4';player.append(source);
+  const info=document.createElement('div');info.className='card-info';
+  const title=document.createElement('h2');title.className='card-title';title.textContent=displayTitle(item.title);
+  const date=document.createElement('p');date.className='card-date';date.textContent=displayDate(item.date);
+  info.append(title,date);card.append(player,info);return card;
+}
+async function loadPage(reset=false){
+  const currentRequest=++requestId;
+  if(reset){page=0;total=0;grid.replaceChildren();moreButton.hidden=true;state.hidden=false;state.classList.remove('error');state.textContent=`Loading ${activeType}…`}
+  moreButton.disabled=true;
+  try{
+    const nextPage=page+1;
+    const response=await fetch(`${API_URL}?type=${encodeURIComponent(activeType)}&page=${nextPage}&pageSize=${PAGE_SIZE}&order=${order}`);
+    if(!response.ok)throw new Error('The library could not be loaded. Please try again.');
+    const data=await response.json();
+    if(currentRequest!==requestId)return;
+    if(reset)grid.replaceChildren();
+    data.items.forEach(item=>grid.append(makeCard(item)));
+    page=data.page;total=data.total;
+    count.textContent=`${total.toLocaleString()} ${activeType}`;
+    state.hidden=grid.childElementCount>0;
+    state.classList.remove('error');
+    if(!grid.childElementCount){state.textContent=`No ${activeType} found.`;state.hidden=false}
+    moreButton.hidden=!data.hasMore;
+  }catch(error){
+    if(currentRequest!==requestId)return;
+    state.textContent=error.message;state.classList.add('error');state.hidden=false;
+    moreButton.hidden=false;moreButton.textContent='Try again';
+  }finally{
+    if(currentRequest===requestId)moreButton.disabled=false;
+  }
+}
+function chooseType(type){
+  if(type===activeType)return;
+  activeType=type;
+  tabs.forEach(tab=>{const selected=tab.dataset.type===type;tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1});
+  document.getElementById('mediaGrid').setAttribute('aria-labelledby',type==='shorts'?'shortsTab':'videosTab');
+  moreButton.textContent='Load more';
+  loadPage(true);
+}
+tabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>chooseType(tab.dataset.type));
+  tab.addEventListener('keydown',event=>{if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();const next=tabs[(index+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length];next.focus();chooseType(next.dataset.type)}});
+});
+document.getElementById('order').addEventListener('change',event=>{order=event.target.value;moreButton.textContent='Load more';loadPage(true)});
+moreButton.addEventListener('click',()=>{if(moreButton.textContent==='Try again')moreButton.textContent='Load more';loadPage(false)});
+window.addEventListener('load',reportHeight);
+window.addEventListener('resize',reportHeight);
+new MutationObserver(reportHeight).observe(document.body,{childList:true,subtree:true,attributes:true});
+loadPage(true);
+reportHeight();
+</script>
+</body>
+</html>
